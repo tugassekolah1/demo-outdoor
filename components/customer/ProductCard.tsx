@@ -63,7 +63,7 @@ export default function ProductCard({ product }: { product: ProductWithCategory 
 
             <p className="font-display text-lg font-bold text-brand-primary">
               {formatRupiah(product.pricePerDay)}
-              <span className="text-xs font-normal text-foreground-muted"> /hari</span>
+              <span className="text-xs font-normal text-foreground-muted">/hari</span>
             </p>
           </div>
 
