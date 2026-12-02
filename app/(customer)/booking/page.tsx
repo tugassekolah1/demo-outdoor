@@ -4,14 +4,16 @@
  * Form Booking Customer — PHASE 7 (redesain majalah outdoor).
  *
  * SCOPE: hanya booking customer (form nama/WA/tanggal/catatan + pilih
- * produk&jumlah dari keranjang + kalkulasi total + kirim ke API +
- * redirect ke ringkasan). Tidak ada fitur admin.
+ * produk&jumlah dari keranjang atau sewa langsung + kalkulasi total +
+ * kirim ke API + redirect ke ringkasan). Tidak ada fitur admin.
  *
- * Produk & jumlah diambil dari CartContext (localStorage) — konsisten
- * dengan alur "tambah ke keranjang di katalog/detail produk → lanjut
- * ke booking" yang sudah ada sejak Phase 6. Customer masih bisa
- * mengubah quantity atau menghapus produk langsung di halaman ini
- * (tidak perlu bolak-balik ke /cart) lewat `useCart()`.
+ * Produk & jumlah diambil dari CartContext. Ada dua jalur: checkout
+ * keranjang (localStorage, alur "tambah ke keranjang → lanjut ke
+ * booking" sejak Phase 6) dan sewa langsung (sessionStorage,
+ * "Sewa Sekarang" di halaman produk, hanya produk itu saja, keranjang
+ * tidak tersentuh). Customer masih bisa mengubah quantity atau
+ * menghapus produk langsung di halaman ini (tidak perlu bolak-balik
+ * ke /cart) lewat `useCart()`.
  */
 
 import { useMemo, useState } from "react";
@@ -33,7 +35,24 @@ import CategoryIcon from "@/components/customer/CategoryIcon";
 export default function BookingPage() {
   const router = useRouter();
 
-  const { items, setQuantity, removeItem, clearCart } = useCart();
+  const {
+    items,
+    directItems,
+    setQuantity,
+    removeItem,
+    clearCart,
+    setDirectQuantity,
+    removeDirectItem,
+    clearDirectBuy,
+  } = useCart();
+
+  // Sewa langsung (dari tombol "Sewa Sekarang") punya jalurnya sendiri:
+  // kalau directItems ada isinya, halaman ini checkout directItems saja.
+  // Kalau kosong, checkout seperti biasa dari keranjang.
+  const isDirect = directItems.length > 0;
+  const checkoutItems = isDirect ? directItems : items;
+  const updateQuantity = isDirect ? setDirectQuantity : setQuantity;
+  const removeCheckoutItem = isDirect ? removeDirectItem : removeItem;
 
   const [customerName, setCustomerName] = useState("");
 
@@ -66,7 +85,7 @@ export default function BookingPage() {
     return calculateRentalDays(start, end);
   }, [startDate, endDate]);
 
-  const subtotalPerHari = items.reduce(
+  const subtotalPerHari = checkoutItems.reduce(
     (sum, item) => sum + item.pricePerDay * item.quantity,
     0
   );
@@ -77,8 +96,12 @@ export default function BookingPage() {
     e.preventDefault();
     setFormError(null);
 
-    if (items.length === 0) {
-      setFormError("Keranjang kosong, pilih produk dulu di katalog.");
+    if (checkoutItems.length === 0) {
+      setFormError(
+        isDirect
+          ? "Tidak ada produk untuk disewa langsung, pilih produk dulu di katalog."
+          : "Keranjang kosong, pilih produk dulu di katalog."
+      );
       return;
     }
 
@@ -104,7 +127,7 @@ export default function BookingPage() {
           startDate,
           endDate,
           note,
-          items: items.map((i) => ({
+          items: checkoutItems.map((i) => ({
             productId: i.productId,
             quantity: i.quantity,
           })),
@@ -119,7 +142,13 @@ export default function BookingPage() {
         return;
       }
 
-      clearCart();
+      // Sewa langsung hanya menghabiskan directItems; keranjang dibiarkan
+      // utuh supaya barang yang dikumpulkan customer tidak hilang.
+      if (isDirect) {
+        clearDirectBuy();
+      } else {
+        clearCart();
+      }
 
       router.push(`/booking/success?id=${data.bookingId}`);
     } catch {
@@ -128,7 +157,7 @@ export default function BookingPage() {
     }
   }
 
-  if (items.length === 0) {
+  if (checkoutItems.length === 0) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-20 sm:py-28 text-center">
         <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-brand-primary-tint text-brand-primary shadow-sm">
@@ -159,13 +188,23 @@ export default function BookingPage() {
       {/* 3-Step Progress Header */}
       <div className="mb-8 border-b border-border-subtle/80 pb-6">
         <div className="flex items-center justify-center gap-2 sm:gap-6 text-xs sm:text-sm font-medium">
-          <Link href="/cart" className="flex items-center gap-2 text-brand-primary hover:underline">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-primary-tint text-brand-primary text-xs font-bold">
-              ✓
-            </span>
+          {isDirect ? (
+            <div className="flex items-center gap-2 text-brand-primary">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-primary-tint text-brand-primary text-xs font-bold">
+                ✓
+              </span>
 
-            <span>Keranjang</span>
-          </Link>
+              <span>Sewa Langsung</span>
+            </div>
+          ) : (
+            <Link href="/cart" className="flex items-center gap-2 text-brand-primary hover:underline">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-primary-tint text-brand-primary text-xs font-bold">
+                ✓
+              </span>
+
+              <span>Keranjang</span>
+            </Link>
+          )}
 
           <span aria-hidden="true" className="h-px w-8 bg-border-subtle sm:w-12" />
 
@@ -314,12 +353,12 @@ export default function BookingPage() {
               <span>Produk Sewa</span>
 
               <span className="text-xs font-semibold text-brand-primary bg-brand-primary-tint px-2.5 py-0.5 rounded-md">
-                {items.length} item
+                {checkoutItems.length} item
               </span>
             </h2>
 
             <ul className="divide-y divide-border-subtle/60 max-h-72 overflow-y-auto pr-1">
-              {items.map((item) => (
+              {checkoutItems.map((item) => (
                 <li key={item.productId} className="flex gap-3 py-3 first:pt-0 last:pb-0">
                   <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-surface-alt">
                     <ProductImage
@@ -345,7 +384,7 @@ export default function BookingPage() {
                       <div className="flex items-center rounded-lg border border-border-subtle bg-surface-alt/60">
                         <button
                           type="button"
-                          onClick={() => setQuantity(item.productId, item.quantity - 1)}
+                          onClick={() => updateQuantity(item.productId, item.quantity - 1)}
                           className="flex h-5 w-5 items-center justify-center text-[10px] font-bold text-foreground-muted hover:text-brand-primary"
                           aria-label={`Kurangi ${item.name}`}
                         >
@@ -359,7 +398,7 @@ export default function BookingPage() {
                         <button
                           type="button"
                           onClick={() =>
-                            setQuantity(
+                            updateQuantity(
                               item.productId,
                               Math.min(item.stock, item.quantity + 1)
                             )
@@ -373,7 +412,7 @@ export default function BookingPage() {
 
                       <button
                         type="button"
-                        onClick={() => removeItem(item.productId)}
+                        onClick={() => removeCheckoutItem(item.productId)}
                         className="text-[11px] text-foreground-muted hover:text-brand-accent transition-colors"
                       >
                         Hapus
