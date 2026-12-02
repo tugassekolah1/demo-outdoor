@@ -44,12 +44,12 @@ export default async function HomePage() {
               Rental peralatan gunung dan camping
             </p>
 
-            <h1 className="font-display mt-5 max-w-4xl text-5xl leading-[1.04] text-foreground sm:text-7xl">
+            <h1 className="font-display mt-5 max-w-5xl text-5xl leading-[1.04] text-foreground sm:text-7xl">
               Naik gunung tanpa{" "}
               <em className="text-brand-accent">beban beli</em> alatnya.
             </h1>
 
-            <p className="mt-5 max-w-2xl text-base text-foreground-muted sm:text-lg leading-relaxed">
+            <p className="mt-5 max-w-3xl text-base text-foreground-muted sm:text-lg leading-relaxed">
               Sewa tenda, carrier, sleeping bag, dan perlengkapan mendaki
               pilihan dari TAPAK. Semua unit terawat, bersih, wangi, dan siap
               pakai untuk menemani petualanganmu sampai ke puncak.
@@ -106,7 +106,7 @@ export default async function HomePage() {
             </div>
           </dl>
 
-          {/* Strip foto: lima foto produk asli, ukuran bervariasi. */}
+          {/* Strip foto: lima foto produk asli, lebar kolom bervariasi, tinggi foto diseragamkan supaya tepi strip rata. */}
           {stripPhotos.length > 0 && (
             <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-12 sm:gap-5">
               {stripPhotos.map((product, i) => (
@@ -126,11 +126,7 @@ export default async function HomePage() {
                   }`}
                 >
                   <figure>
-                    <span
-                      className={`block w-full overflow-hidden rounded-xl border border-border-subtle bg-surface-alt ${
-                        i === 0 ? "aspect-[4/3]" : i >= 3 ? "aspect-[16/9]" : "aspect-[4/3]"
-                      }`}
-                    >
+                    <span className="block h-44 w-full overflow-hidden rounded-xl border border-border-subtle bg-surface-alt sm:h-52 lg:h-60">
                       <img
                         src={product.image ?? ""}
                         alt={product.name}
@@ -138,8 +134,8 @@ export default async function HomePage() {
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                     </span>
-                    <figcaption className="mt-2 flex items-baseline justify-between gap-2">
-                      <span className="font-display text-sm font-bold text-foreground group-hover:text-brand-primary transition-colors">
+                    <figcaption className="mt-2 flex min-h-10 items-baseline justify-between gap-2">
+                      <span className="font-display min-w-0 text-sm font-bold leading-tight text-foreground line-clamp-2 group-hover:text-brand-primary transition-colors">
                         {product.name}
                       </span>
                       <span className="shrink-0 text-xs font-semibold text-brand-primary">
@@ -171,7 +167,7 @@ export default async function HomePage() {
             <div className="flex items-center justify-between gap-4 sm:col-span-3 sm:flex-col sm:items-end sm:justify-center">
               <p className="font-display text-2xl font-bold text-brand-primary">
                 {formatRupiah(65000)}
-                <span className="text-sm font-semibold text-foreground-muted"> / hari</span>
+                <span className="text-sm font-semibold text-foreground-muted">/hari</span>
               </p>
               <Link
                 href="/catalog"
@@ -466,3 +462,4 @@ export default async function HomePage() {
     </div>
   );
 }
+
