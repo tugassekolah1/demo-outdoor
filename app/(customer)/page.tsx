@@ -1,207 +1,254 @@
 /**
- * Homepage Modern — TAPAK Outdoor Rental.
- * Server Component: mengambil kategori & produk unggulan dari database.
+ * Homepage — TAPAK Outdoor Rental (redesain majalah outdoor).
+ *
+ * Server Component: mengambil kategori, produk unggulan, dan daftar produk
+ * untuk strip foto hero dari database. Komposisi tiap section sengaja
+ * berbeda (RHYTHM 3): hero tipografi, kategori daftar indeks, produk grid
+ * kartu, keunggulan baris ledger, cara sewa pita gelap, testimoni kutipan.
  */
 
 import Link from "next/link";
-import { getCategories, getFeaturedProducts } from "@/lib/catalog";
+
+import { getCategories, getFeaturedProducts, getProducts } from "@/lib/catalog";
+
 import ProductCard from "@/components/customer/ProductCard";
+
 import CategoryIcon from "@/components/customer/CategoryIcon";
+
 import { formatRupiah } from "@/lib/utils";
 
 export default async function HomePage() {
-  const [categories, featured] = await Promise.all([
+  const [categories, featured, allProducts] = await Promise.all([
     getCategories(),
     getFeaturedProducts(4),
+    getProducts(),
   ]);
+
+  // Strip foto hero: lima foto produk asli yang berbeda. Dua produk matras
+  // memakai foto yang sama, jadi foto yang sudah muncul tidak diulang.
+  const seenImages = new Set<string>();
+  const stripPhotos = allProducts.filter((p) => {
+    if (!p.image || seenImages.has(p.image)) return false;
+    seenImages.add(p.image);
+    return true;
+  }).slice(0, 5);
 
   return (
     <div className="space-y-16 sm:space-y-24">
-      {/* 1. HERO SECTION */}
-      <section className="contour-bg relative border-b border-border-subtle bg-gradient-to-b from-brand-primary/5 via-surface-alt/40 to-background pt-12 pb-16 sm:pt-20 sm:pb-24 overflow-hidden">
+      {/* 1. HERO: tipografi besar, strip foto produk asli, paket hemat */}
+      <section className="contour-bg relative border-b border-border-subtle bg-background pt-12 pb-14 sm:pt-20 sm:pb-16 overflow-hidden">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-8">
-            {/* Left Col: Hero Copy */}
-            <div className="hero-fade lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-brand-primary/20 bg-brand-primary-tint/80 px-3.5 py-1 text-xs font-semibold text-brand-primary shadow-2xs">
-                <span className="flex h-2 w-2 rounded-full bg-brand-accent animate-pulse" />
-                Rental Peralatan Gunung & Camping Terpercaya
-              </div>
+          <div className="hero-fade">
+            <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-brand-primary">
+              <span aria-hidden="true" className="h-px w-10 bg-brand-accent" />
+              Rental peralatan gunung dan camping
+            </p>
 
-              <h1 className="font-display mt-5 text-4xl leading-[1.08] text-brand-primary-dark sm:text-6xl font-black">
-                Naik gunung tanpa
-                <br />
-                <span className="text-brand-accent">beban beli</span> alatnya.
-              </h1>
+            <h1 className="font-display mt-5 max-w-5xl text-5xl leading-[1.04] text-foreground sm:text-7xl">
+              Naik gunung tanpa{" "}
+              <em className="text-brand-accent">beban beli</em> alatnya.
+            </h1>
 
-              <p className="mt-5 max-w-xl text-base text-foreground-muted sm:text-lg leading-relaxed">
-                Sewa tenda, carrier, sleeping bag, dan perlengkapan mendaki
-                pilihan dari TAPAK. Semua unit terawat, bersih, wangi, dan siap
-                pakai untuk menemani petualanganmu sampai ke puncak.
-              </p>
+            <p className="mt-5 max-w-3xl text-base text-foreground-muted sm:text-lg leading-relaxed">
+              Sewa tenda, carrier, sleeping bag, dan perlengkapan mendaki
+              pilihan dari TAPAK. Semua unit terawat, bersih, wangi, dan siap
+              pakai untuk menemani petualanganmu sampai ke puncak.
+            </p>
 
-              {/* Action Buttons */}
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link
-                  href="/catalog"
-                  className="inline-flex items-center gap-2 rounded-full bg-brand-primary px-7 py-3.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-brand-primary-dark hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0"
-                >
-                  <span>Jelajahi Katalog</span>
-                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                  </svg>
-                </Link>
-                <Link
-                  href="#cara-sewa"
-                  className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface px-6 py-3.5 text-sm font-semibold text-foreground transition-all hover:border-brand-primary hover:bg-surface-alt"
-                >
-                  Cara Sewa
-                </Link>
-              </div>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                href="/catalog"
+                className="inline-flex items-center gap-2 rounded-lg bg-brand-primary px-7 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-brand-primary-dark hover:shadow-md"
+              >
+                <span>Jelajahi Katalog</span>
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </Link>
 
-              {/* Trust Metric Counters */}
-              <div className="mt-12 grid grid-cols-3 gap-4 border-t border-border-subtle/80 pt-6">
-                <div>
-                  <p className="font-display text-2xl sm:text-3xl font-bold text-brand-primary">
-                    100%
-                  </p>
-                  <p className="text-xs text-foreground-muted mt-0.5">
-                    Unit Bersih & Dicek
-                  </p>
-                </div>
-                <div>
-                  <p className="font-display text-2xl sm:text-3xl font-bold text-brand-primary">
-                    1.200+
-                  </p>
-                  <p className="text-xs text-foreground-muted mt-0.5">
-                    Pendaki Terbantu
-                  </p>
-                </div>
-                <div>
-                  <p className="font-display text-2xl sm:text-3xl font-bold text-brand-accent">
-                    ★ 4.9
-                  </p>
-                  <p className="text-xs text-foreground-muted mt-0.5">
-                    Rating Kepuasan
-                  </p>
-                </div>
-              </div>
+              <Link
+                href="#cara-sewa"
+                className="inline-flex items-center gap-2 rounded-lg border border-border-subtle bg-surface px-6 py-3.5 text-sm font-semibold text-foreground transition-all hover:border-brand-primary hover:bg-surface-alt"
+              >
+                Cara Sewa
+              </Link>
             </div>
+          </div>
 
-            {/* Right Col: Interactive Hero Card Showcase */}
-            <div className="lg:col-span-5">
-              <div className="relative mx-auto max-w-md rounded-2xl border border-border-subtle bg-surface p-6 shadow-xl">
-                {/* Decorative glow */}
-                <div className="absolute -top-6 -right-6 h-28 w-28 rounded-full bg-brand-accent/15 blur-2xl pointer-events-none" />
+          {/* Catatan angka: konten yang sudah ada di situs, dipertahankan. */}
+          <dl className="mt-12 grid grid-cols-3 divide-x divide-border-subtle border-y border-border-subtle py-5">
+            <div className="pr-4">
+              <dt className="sr-only">Unit bersih dan dicek</dt>
+              <dd className="font-display text-2xl sm:text-3xl font-bold text-brand-primary">
+                100%
+              </dd>
+              <dd className="text-xs text-foreground-muted mt-0.5">
+                Unit Bersih dan Dicek
+              </dd>
+            </div>
+            <div className="px-4">
+              <dt className="sr-only">Pendaki terbantu</dt>
+              <dd className="font-display text-2xl sm:text-3xl font-bold text-brand-primary">
+                1.200+
+              </dd>
+              <dd className="text-xs text-foreground-muted mt-0.5">
+                Pendaki Terbantu
+              </dd>
+            </div>
+            <div className="pl-4">
+              <dt className="sr-only">Rating kepuasan</dt>
+              <dd className="font-display text-2xl sm:text-3xl font-bold text-brand-accent">
+                ★ 4.9
+              </dd>
+              <dd className="text-xs text-foreground-muted mt-0.5">
+                Rating Kepuasan
+              </dd>
+            </div>
+          </dl>
 
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-brand-primary/10 px-3 py-1 text-xs font-semibold text-brand-primary">
-                    Paket Rekomendasi
-                  </span>
-                  <span className="text-xs font-medium text-brand-accent">
-                    🔥 Paling Diminati
-                  </span>
-                </div>
-
-                <div className="mt-4 flex items-center gap-4">
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-brand-primary-tint text-brand-primary">
-                    <CategoryIcon categorySlug="tenda" className="h-10 w-10 text-brand-primary" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-foreground text-base">
-                      Paket Muncak Hemat (4 Orang)
-                    </h3>
-                    <p className="text-xs text-foreground-muted">
-                      1x Tenda Dome 4P + 4x Matras + 1x Kompor Set
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-5 space-y-2 border-y border-border-subtle/80 py-3 text-xs text-foreground-muted">
-                  <div className="flex items-center justify-between">
-                    <span>Kondisi Fisik</span>
-                    <span className="font-semibold text-emerald-700">✓ Sudah Dicuci & Wangi</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span>Estimasi Biaya Sewa</span>
-                    <span className="font-bold text-foreground text-sm">
-                      {formatRupiah(65000)} / hari
+          {/* Strip foto: lima foto produk asli, lebar kolom bervariasi, tinggi foto diseragamkan supaya tepi strip rata. */}
+          {stripPhotos.length > 0 && (
+            <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-12 sm:gap-5">
+              {stripPhotos.map((product, i) => (
+                <Link
+                  key={product.id}
+                  href={`/product/${product.slug}`}
+                  className={`group block ${
+                    i === 0
+                      ? "col-span-2 sm:col-span-5"
+                      : i === 1
+                        ? "sm:col-span-3"
+                        : i === 2
+                          ? "sm:col-span-4"
+                          : i === 3
+                            ? "sm:col-span-7"
+                            : "sm:col-span-5"
+                  }`}
+                >
+                  <figure>
+                    <span className="block h-44 w-full overflow-hidden rounded-xl border border-border-subtle bg-surface-alt sm:h-52 lg:h-60">
+                      <img
+                        src={product.image ?? ""}
+                        alt={product.name}
+                        fetchPriority={i === 0 ? "high" : undefined}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
                     </span>
-                  </div>
-                </div>
+                    <figcaption className="mt-2 flex min-h-10 items-baseline justify-between gap-2">
+                      <span className="font-display min-w-0 text-sm font-bold leading-tight text-foreground line-clamp-2 group-hover:text-brand-primary transition-colors">
+                        {product.name}
+                      </span>
+                      <span className="shrink-0 text-xs font-semibold text-brand-primary">
+                        {formatRupiah(product.pricePerDay)}/hari
+                      </span>
+                    </figcaption>
+                  </figure>
+                </Link>
+              ))}
+            </div>
+          )}
 
-                <div className="mt-5 flex gap-2">
-                  <Link
-                    href="/catalog"
-                    className="flex-1 rounded-xl bg-brand-accent px-4 py-2.5 text-center text-xs font-bold text-white shadow-xs transition-colors hover:bg-brand-accent-dark"
-                  >
-                    Sewa Paket di Katalog
-                  </Link>
-                </div>
-              </div>
+          {/* Paket hemat: satu baris ledger, bukan kartu mengambang. */}
+          <div className="mt-10 grid gap-4 rounded-2xl border border-border-subtle bg-surface p-6 sm:grid-cols-12 sm:items-center sm:gap-6 sm:p-7">
+            <div className="sm:col-span-5">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-accent">
+                Paket hemat
+              </p>
+              <h2 className="font-display mt-1 text-2xl font-bold text-foreground">
+                Paket Muncak Hemat (4 Orang)
+              </h2>
+            </div>
+            <div className="sm:col-span-4">
+              <p className="text-sm text-foreground-muted leading-relaxed">
+                1x Tenda Dome 4P + 4x Matras + 1x Kompor Set. Kondisi fisik:
+                sudah dicuci dan wangi.
+              </p>
+            </div>
+            <div className="flex items-center justify-between gap-4 sm:col-span-3 sm:flex-col sm:items-end sm:justify-center">
+              <p className="font-display text-2xl font-bold text-brand-primary">
+                {formatRupiah(65000)}
+                <span className="text-sm font-semibold text-foreground-muted">/hari</span>
+              </p>
+              <Link
+                href="/catalog"
+                className="inline-flex items-center gap-2 rounded-lg bg-brand-accent px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-accent-dark"
+              >
+                Sewa Paket di Katalog
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. KATEGORI PERALATAN */}
+      {/* 2. KATEGORI: daftar indeks ala daftar isi majalah. */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-accent">
-              Jelajahi Kategori
-            </span>
-            <h2 className="font-display mt-1 text-2xl font-bold text-foreground sm:text-3xl">
+            <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-brand-accent">
+              <span aria-hidden="true" className="h-px w-8 bg-brand-accent" />
+              Jelajahi kategori
+            </p>
+            <h2 className="font-display mt-2 text-3xl font-bold text-foreground sm:text-4xl">
               Pilihan Peralatan Outdoor
             </h2>
           </div>
-          <p className="text-sm text-foreground-muted sm:max-w-xs">
-            Pilih kategori untuk menemukan tenda, carrier, atau perlengkapan masak sesuai kebutuhan pendakianmu.
+          <p className="text-sm text-foreground-muted sm:max-w-xs sm:text-right">
+            Pilih kategori untuk menemukan tenda, carrier, atau perlengkapan
+            masak sesuai kebutuhan pendakianmu.
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-5 sm:gap-4">
-          {categories.map((cat) => (
-            <Link
-              key={cat.id}
-              href={`/catalog?category=${cat.slug}`}
-              className="group relative flex flex-col items-center justify-center rounded-2xl border border-border-subtle bg-surface p-5 text-center shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-brand-primary hover:shadow-md"
-            >
-              <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-surface-alt transition-colors group-hover:bg-brand-primary-tint">
-                <CategoryIcon
-                  categorySlug={cat.slug}
-                  className="h-10 w-10 text-brand-primary/70 transition-transform duration-300 group-hover:scale-110 group-hover:text-brand-primary"
-                />
-              </div>
-              <span className="mt-3 text-sm font-bold text-foreground group-hover:text-brand-primary transition-colors">
-                {cat.name}
-              </span>
-              <span className="mt-0.5 text-xs text-foreground-muted">
-                {cat._count.products} pilihan
-              </span>
-            </Link>
+        <ul className="mt-8 border-t border-border-subtle">
+          {categories.map((cat, i) => (
+            <li key={cat.id} className="border-b border-border-subtle">
+              <Link
+                href={`/catalog?category=${cat.slug}`}
+                className="group flex items-center gap-4 py-4 sm:gap-6 sm:py-5"
+              >
+                <span className="font-display text-lg font-bold text-brand-accent/80 w-8 shrink-0">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface-alt text-brand-primary transition-colors group-hover:bg-brand-primary-tint">
+                  <CategoryIcon
+                    categorySlug={cat.slug}
+                    className="h-7 w-7"
+                  />
+                </span>
+                <span className="font-display flex-1 text-xl font-bold text-foreground transition-colors group-hover:text-brand-primary sm:text-2xl">
+                  {cat.name}
+                </span>
+                <span className="text-xs font-semibold text-foreground-muted">
+                  {cat._count.products} pilihan
+                </span>
+                <svg className="h-5 w-5 shrink-0 text-brand-primary transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      {/* 3. PRODUK UNGGULAN / PALING TERSEDIA */}
+      {/* 3. PRODUK UNGGULAN */}
       {featured.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex items-end justify-between">
+          <div className="flex items-end justify-between gap-4">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-brand-accent">
-                Siap Dipakai
-              </span>
-              <h2 className="font-display mt-1 text-2xl font-bold text-foreground sm:text-3xl">
+              <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-brand-accent">
+                <span aria-hidden="true" className="h-px w-8 bg-brand-accent" />
+                Siap dipakai
+              </p>
+              <h2 className="font-display mt-2 text-3xl font-bold text-foreground sm:text-4xl">
                 Paling Siap Disewa
               </h2>
             </div>
+
             <Link
               href="/catalog"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-brand-primary hover:text-brand-primary-dark transition-colors"
+              className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-primary hover:text-brand-primary-dark transition-colors"
             >
               <span>Lihat semua produk</span>
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
             </Link>
@@ -215,198 +262,204 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 4. KEUNGGULAN TAPAK (WHY US) */}
+      {/* 4. KEUNGGULAN TAPAK: baris ledger bernomor. */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="rounded-3xl border border-border-subtle bg-surface p-8 sm:p-12 shadow-sm">
-          <div className="text-center max-w-2xl mx-auto">
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-accent">
-              Kenapa Memilih TAPAK?
-            </span>
-            <h2 className="font-display mt-2 text-2xl font-bold text-foreground sm:text-3xl">
-              Standar Kualitas & Kenyamanan Sewa
+        <div className="grid gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-brand-accent">
+              <span aria-hidden="true" className="h-px w-8 bg-brand-accent" />
+              Kenapa memilih TAPAK?
+            </p>
+            <h2 className="font-display mt-2 text-3xl font-bold text-foreground sm:text-4xl">
+              Standar Kualitas dan Kenyamanan Sewa
             </h2>
-            <p className="mt-2 text-sm text-foreground-muted">
-              Kami memastikan setiap petualanganmu aman dan nyaman dengan unit yang selalu prima.
+            <p className="mt-3 text-sm text-foreground-muted leading-relaxed">
+              Kami memastikan setiap petualanganmu aman dan nyaman dengan unit
+              yang selalu prima.
             </p>
           </div>
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-border-subtle/70 bg-surface-alt/40 p-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-700/10 text-emerald-800 text-lg">
-                🧼
+          <ul className="lg:col-span-8 border-t border-border-subtle">
+            <li className="flex gap-5 border-b border-border-subtle py-5">
+              <span className="font-display text-2xl font-bold text-brand-accent/80">01</span>
+              <div>
+                <h3 className="font-display text-lg font-bold text-foreground">
+                  Bersih dan Higienis
+                </h3>
+                <p className="mt-1 text-sm text-foreground-muted leading-relaxed">
+                  Tenda dan sleeping bag dicuci serta dijemur bersih setelah
+                  setiap pemakaian. Bebas bau apek.
+                </p>
               </div>
-              <h3 className="mt-3 font-bold text-foreground text-sm">
-                Bersih & Higienis
-              </h3>
-              <p className="mt-1 text-xs text-foreground-muted leading-relaxed">
-                Tenda dan sleeping bag dicuci serta dijemur bersih setelah setiap pemakaian. Bebas bau apek.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-border-subtle/70 bg-surface-alt/40 p-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-700/10 text-amber-800 text-lg">
-                🏷️
+            </li>
+            <li className="flex gap-5 border-b border-border-subtle py-5">
+              <span className="font-display text-2xl font-bold text-brand-accent/80">02</span>
+              <div>
+                <h3 className="font-display text-lg font-bold text-foreground">
+                  Harga Transparan
+                </h3>
+                <p className="mt-1 text-sm text-foreground-muted leading-relaxed">
+                  Perhitungan tarif harian jelas sejak awal. Tanpa biaya
+                  tersembunyi saat pengambilan alat.
+                </p>
               </div>
-              <h3 className="mt-3 font-bold text-foreground text-sm">
-                Harga Transparan
-              </h3>
-              <p className="mt-1 text-xs text-foreground-muted leading-relaxed">
-                Perhitungan tarif harian jelas sejak awal. Tanpa biaya tersembunyi saat pengambilan alat.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-border-subtle/70 bg-surface-alt/40 p-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-primary/10 text-brand-primary text-lg">
-                ⚡
+            </li>
+            <li className="flex gap-5 border-b border-border-subtle py-5">
+              <span className="font-display text-2xl font-bold text-brand-accent/80">03</span>
+              <div>
+                <h3 className="font-display text-lg font-bold text-foreground">
+                  Booking Cepat dan Mudah
+                </h3>
+                <p className="mt-1 text-sm text-foreground-muted leading-relaxed">
+                  Cukup pilih alat, tentukan tanggal, lalu konfirmasi langsung
+                  dengan admin lewat WhatsApp.
+                </p>
               </div>
-              <h3 className="mt-3 font-bold text-foreground text-sm">
-                Booking Cepat & Mudah
-              </h3>
-              <p className="mt-1 text-xs text-foreground-muted leading-relaxed">
-                Cukup pilih alat, tentukan tanggal, lalu konfirmasi langsung dengan admin lewat WhatsApp.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-border-subtle/70 bg-surface-alt/40 p-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-700/10 text-indigo-800 text-lg">
-                🛡️
+            </li>
+            <li className="flex gap-5 border-b border-border-subtle py-5">
+              <span className="font-display text-2xl font-bold text-brand-accent/80">04</span>
+              <div>
+                <h3 className="font-display text-lg font-bold text-foreground">
+                  Pengecekan Fisik Bersama
+                </h3>
+                <p className="mt-1 text-sm text-foreground-muted leading-relaxed">
+                  Semua resleting, pasak, dan frame dicek bersama sebelum
+                  serah terima untuk memastikan fungsi optimal.
+                </p>
               </div>
-              <h3 className="mt-3 font-bold text-foreground text-sm">
-                Pengecekan Fisik Bersama
-              </h3>
-              <p className="mt-1 text-xs text-foreground-muted leading-relaxed">
-                Semua resleting, pasak, dan frame dicek bersama sebelum serah terima untuk memastikan fungsi optimal.
-              </p>
-            </div>
-          </div>
+            </li>
+          </ul>
         </div>
       </section>
 
-      {/* 5. CARA SEWA (WORKFLOW STEPS) */}
-      <section id="cara-sewa" className="border-t border-border-subtle bg-brand-primary-dark py-16 sm:py-20 text-white">
+      {/* 5. CARA SEWA: pita gelap, daftar vertikal bernomor. */}
+      <section id="cara-sewa" className="bg-brand-primary-dark py-16 sm:py-20 text-white">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="text-center max-w-2xl mx-auto">
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-accent">
-              Alur Mudah
-            </span>
-            <h2 className="font-display mt-2 text-2xl font-bold sm:text-4xl text-white">
-              Cara Sewa di TAPAK Outdoor
-            </h2>
-            <p className="mt-2 text-sm text-white/70">
-              3 langkah praktis mulai dari memilih peralatan hingga siap berangkat ke gunung.
-            </p>
-          </div>
-
-          <div className="mt-12 grid gap-6 sm:grid-cols-3">
-            <div className="relative rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-xs">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-accent text-white font-display text-xl font-bold shadow-md">
-                1
-              </div>
-              <h3 className="mt-4 font-bold text-lg text-white">
-                Pilih Peralatan
-              </h3>
-              <p className="mt-2 text-sm text-white/70 leading-relaxed">
-                Buka katalog, periksa ketersediaan stok, lalu masukkan peralatan yang kamu butuhkan ke dalam keranjang.
+          <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-5">
+              <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-brand-accent">
+                <span aria-hidden="true" className="h-px w-8 bg-brand-accent" />
+                Alur mudah
               </p>
+              <h2 className="font-display mt-2 text-3xl font-bold sm:text-4xl text-white">
+                Cara Sewa di TAPAK Outdoor
+              </h2>
+              <p className="mt-3 text-sm text-white/70 leading-relaxed">
+                3 langkah praktis mulai dari memilih peralatan hingga siap
+                berangkat ke gunung.
+              </p>
+              <Link
+                href="/catalog"
+                className="mt-8 inline-flex items-center gap-2 rounded-lg bg-brand-accent px-7 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-accent-dark"
+              >
+                Mulai Sewa Sekarang
+              </Link>
             </div>
 
-            <div className="relative rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-xs">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-accent text-white font-display text-xl font-bold shadow-md">
-                2
-              </div>
-              <h3 className="mt-4 font-bold text-lg text-white">
-                Isi Detail & Tanggal
-              </h3>
-              <p className="mt-2 text-sm text-white/70 leading-relaxed">
-                Tentukan tanggal mulai dan selesai sewa. Sistem akan otomatis menghitung total harga secara transparan.
-              </p>
-            </div>
-
-            <div className="relative rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-xs">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-accent text-white font-display text-xl font-bold shadow-md">
-                3
-              </div>
-              <h3 className="mt-4 font-bold text-lg text-white">
-                Konfirmasi WhatsApp
-              </h3>
-              <p className="mt-2 text-sm text-white/70 leading-relaxed">
-                Klik tombol WhatsApp untuk mengirim detail booking. Tim TAPAK akan mengonfirmasi jadwal serah terima.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-12 text-center">
-            <Link
-              href="/catalog"
-              className="inline-flex items-center gap-2 rounded-full bg-brand-accent px-8 py-3.5 text-sm font-bold text-white shadow-lg transition-all hover:bg-brand-accent-dark hover:scale-105"
-            >
-              Mulai Sewa Sekarang
-            </Link>
+            <ol className="lg:col-span-7">
+              <li className="flex gap-5 border-t border-white/15 py-6 first:border-t-0 first:pt-0">
+                <span className="font-display text-4xl font-bold text-brand-accent">1</span>
+                <div>
+                  <h3 className="font-display text-xl font-bold text-white">
+                    Pilih Peralatan
+                  </h3>
+                  <p className="mt-1.5 text-sm text-white/70 leading-relaxed">
+                    Buka katalog, periksa ketersediaan stok, lalu masukkan
+                    peralatan yang kamu butuhkan ke dalam keranjang.
+                  </p>
+                </div>
+              </li>
+              <li className="flex gap-5 border-t border-white/15 py-6">
+                <span className="font-display text-4xl font-bold text-brand-accent">2</span>
+                <div>
+                  <h3 className="font-display text-xl font-bold text-white">
+                    Isi Detail dan Tanggal
+                  </h3>
+                  <p className="mt-1.5 text-sm text-white/70 leading-relaxed">
+                    Tentukan tanggal mulai dan selesai sewa. Sistem akan
+                    otomatis menghitung total harga secara transparan.
+                  </p>
+                </div>
+              </li>
+              <li className="flex gap-5 border-t border-white/15 py-6">
+                <span className="font-display text-4xl font-bold text-brand-accent">3</span>
+                <div>
+                  <h3 className="font-display text-xl font-bold text-white">
+                    Konfirmasi WhatsApp
+                  </h3>
+                  <p className="mt-1.5 text-sm text-white/70 leading-relaxed">
+                    Klik tombol WhatsApp untuk mengirim detail booking. Tim
+                    TAPAK akan mengonfirmasi jadwal serah terima.
+                  </p>
+                </div>
+              </li>
+            </ol>
           </div>
         </div>
       </section>
 
-      {/* 6. TESTIMONI PENDAKI */}
+      {/* 6. TESTIMONI: satu kutipan besar, dua kutipan kecil. */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 pb-6">
-        <div className="text-center max-w-2xl mx-auto">
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-accent">
-            Cerita Petualang
-          </span>
-          <h2 className="font-display mt-2 text-2xl font-bold text-foreground sm:text-3xl">
-            Kata Mereka yang Sudah Muncak
-          </h2>
-        </div>
+        <p className="flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-brand-accent">
+          <span aria-hidden="true" className="h-px w-8 bg-brand-accent" />
+          Cerita petualang
+          <span aria-hidden="true" className="h-px w-8 bg-brand-accent" />
+        </p>
+        <h2 className="font-display mt-2 text-center text-3xl font-bold text-foreground sm:text-4xl">
+          Kata Mereka yang Sudah Muncak
+        </h2>
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-3">
-          <div className="rounded-2xl border border-border-subtle bg-surface p-6 shadow-xs">
-            <div className="text-amber-500 text-sm">★★★★★</div>
-            <p className="mt-3 text-sm text-foreground-muted leading-relaxed">
-              &ldquo;Tendanya benar-benar bersih dan frame-nya kokoh. Hujan di Pos 3 Prau tetap aman tanpa bocor sama sekali.&rdquo;
-            </p>
-            <div className="mt-4 pt-4 border-t border-border-subtle flex items-center gap-3">
-              <div className="h-8 w-8 rounded-full bg-brand-primary/10 text-brand-primary font-bold flex items-center justify-center text-xs">
-                R
-              </div>
-              <div>
-                <p className="text-xs font-bold text-foreground">Rian Pratama</p>
-                <p className="text-[10px] text-foreground-muted">Muncak ke Gn. Prau</p>
-              </div>
-            </div>
-          </div>
+        <figure className="mx-auto mt-10 max-w-3xl text-center">
+          <blockquote className="font-display text-2xl leading-snug font-medium text-foreground sm:text-3xl">
+            &ldquo;Tendanya benar-benar bersih dan frame-nya kokoh. Hujan di
+            Pos 3 Prau tetap aman tanpa bocor sama sekali.&rdquo;
+          </blockquote>
+          <figcaption className="mt-5 flex items-center justify-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-primary/10 text-brand-primary text-sm font-bold">
+              R
+            </span>
+            <span className="text-left">
+              <span className="block text-sm font-bold text-foreground">Rian Pratama</span>
+              <span className="block text-xs text-foreground-muted">Muncak ke Gn. Prau</span>
+            </span>
+          </figcaption>
+        </figure>
 
-          <div className="rounded-2xl border border-border-subtle bg-surface p-6 shadow-xs">
-            <div className="text-amber-500 text-sm">★★★★★</div>
-            <p className="mt-3 text-sm text-foreground-muted leading-relaxed">
-              &ldquo;Carrier Eiger 60L-nya wangi dan busa pundaknya masih tebal. Bawa beban 15kg di Merbabu tetap nyaman.&rdquo;
-            </p>
-            <div className="mt-4 pt-4 border-t border-border-subtle flex items-center gap-3">
-              <div className="h-8 w-8 rounded-full bg-brand-primary/10 text-brand-primary font-bold flex items-center justify-center text-xs">
+        <div className="mt-12 grid gap-6 border-t border-border-subtle pt-10 sm:grid-cols-2">
+          <figure>
+            <blockquote className="text-base text-foreground-muted leading-relaxed">
+              &ldquo;Carrier Eiger 60L-nya wangi dan busa pundaknya masih
+              tebal. Bawa beban 15kg di Merbabu tetap nyaman.&rdquo;
+            </blockquote>
+            <figcaption className="mt-4 flex items-center gap-3">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-primary/10 text-brand-primary text-xs font-bold">
                 D
-              </div>
-              <div>
-                <p className="text-xs font-bold text-foreground">Dimas Satria</p>
-                <p className="text-[10px] text-foreground-muted">Muncak ke Gn. Merbabu</p>
-              </div>
-            </div>
-          </div>
+              </span>
+              <span>
+                <span className="block text-xs font-bold text-foreground">Dimas Satria</span>
+                <span className="block text-[11px] text-foreground-muted">Muncak ke Gn. Merbabu</span>
+              </span>
+            </figcaption>
+          </figure>
 
-          <div className="rounded-2xl border border-border-subtle bg-surface p-6 shadow-xs">
-            <div className="text-amber-500 text-sm">★★★★★</div>
-            <p className="mt-3 text-sm text-foreground-muted leading-relaxed">
-              &ldquo;Alur booking lewat WA cepat banget direspons. Pas ambil barang dicek bareng jadi yakin barangnya lengkap.&rdquo;
-            </p>
-            <div className="mt-4 pt-4 border-t border-border-subtle flex items-center gap-3">
-              <div className="h-8 w-8 rounded-full bg-brand-primary/10 text-brand-primary font-bold flex items-center justify-center text-xs">
+          <figure>
+            <blockquote className="text-base text-foreground-muted leading-relaxed">
+              &ldquo;Alur booking lewat WA cepat banget direspons. Pas ambil
+              barang dicek bareng jadi yakin barangnya lengkap.&rdquo;
+            </blockquote>
+            <figcaption className="mt-4 flex items-center gap-3">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-primary/10 text-brand-primary text-xs font-bold">
                 A
-              </div>
-              <div>
-                <p className="text-xs font-bold text-foreground">Anisa Rahma</p>
-                <p className="text-[10px] text-foreground-muted">Pendakian Gn. Gede</p>
-              </div>
-            </div>
-          </div>
+              </span>
+              <span>
+                <span className="block text-xs font-bold text-foreground">Anisa Rahma</span>
+                <span className="block text-[11px] text-foreground-muted">Pendakian Gn. Gede</span>
+              </span>
+            </figcaption>
+          </figure>
         </div>
       </section>
     </div>
   );
 }
+
