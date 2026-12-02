@@ -20,6 +20,9 @@
  *   management tambahan).
  * - `productId` dipakai sebagai key unik per item (bukan gabungan
  *   product+variant, karena produk di schema ini tidak punya varian).
+ * - "Sewa Sekarang" memakai jalur terpisah (`directItems`, sessionStorage):
+ *   satu produk langsung ke booking tanpa menyentuh keranjang, seperti
+ *   "Beli Sekarang" di Shopee atau "Beli Langsung" di Tokopedia.
  */
 
 import {
@@ -49,6 +52,13 @@ type CartContextValue = {
   removeItem: (productId: string) => void;
   setQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
+  /** Item "Sewa Sekarang": checkout langsung satu produk, terpisah dari keranjang. */
+  directItems: CartItem[];
+  /** Memulai sewa langsung: mengganti isi directItems dengan satu produk. */
+  startDirectBuy: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
+  removeDirectItem: (productId: string) => void;
+  setDirectQuantity: (productId: string, quantity: number) => void;
+  clearDirectBuy: () => void;
   /** Jumlah baris item unik (bukan total quantity) — dipakai di badge Navbar. */
   itemCount: number;
   /** Total quantity semua item — alternatif untuk badge jika diinginkan. */
@@ -58,6 +68,7 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 const STORAGE_KEY = "tapak-cart";
+const DIRECT_STORAGE_KEY = "tapak-direct-buy";
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   // Sengaja mulai dengan array kosong di kedua sisi (server & client
@@ -68,6 +79,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   // bukan sesuatu yang bisa dihindari dengan lazy initializer (yang
   // justru akan menyebabkan mismatch server/client).
   const [items, setItems] = useState<CartItem[]>([]);
+  const [directItems, setDirectItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -81,6 +93,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // localStorage tidak tersedia atau data korup — abaikan, mulai kosong.
     }
+
+    // Sewa langsung hanya hidup selama sesi tab ini (sessionStorage):
+    // refresh tab yang sama tetap ingat, tab baru mulai dari kosong.
+    try {
+      const directRaw = window.sessionStorage.getItem(DIRECT_STORAGE_KEY);
+      if (directRaw) {
+        const directParsed = JSON.parse(directRaw) as CartItem[];
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- sama seperti keranjang di atas: muat sekali saat mount agar tidak mismatch dengan SSR
+        if (Array.isArray(directParsed)) setDirectItems(directParsed);
+      }
+    } catch {
+      // sessionStorage tidak tersedia atau data korup, abaikan dan mulai kosong.
+    }
+
     setHydrated(true);
   }, []);
 
@@ -95,6 +121,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       // tetap berfungsi untuk sesi berjalan meski tidak persisten.
     }
   }, [items, hydrated]);
+
+  // Simpan sewa langsung setiap kali berubah (pola yang sama seperti keranjang).
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.sessionStorage.setItem(
+        DIRECT_STORAGE_KEY,
+        JSON.stringify(directItems)
+      );
+    } catch {
+      // Kuota sessionStorage penuh atau tidak tersedia, abaikan.
+    }
+  }, [directItems, hydrated]);
 
   function addItem(item: Omit<CartItem, "quantity">, quantity = 1) {
     setItems((prev) => {
@@ -132,6 +171,38 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems([]);
   }
 
+  /**
+   * Memulai "Sewa Sekarang": directItems diganti seluruhnya dengan satu
+   * produk ini. Keranjang (`items`) tidak disentuh sama sekali, jadi
+   * barang yang sudah dikumpulkan di keranjang tetap utuh.
+   */
+  function startDirectBuy(item: Omit<CartItem, "quantity">, quantity = 1) {
+    const initialQty = Math.min(quantity, Math.max(item.stock, 0));
+    if (initialQty <= 0) return;
+    setDirectItems([{ ...item, quantity: initialQty }]);
+  }
+
+  function removeDirectItem(productId: string) {
+    setDirectItems((prev) => prev.filter((i) => i.productId !== productId));
+  }
+
+  function setDirectQuantity(productId: string, quantity: number) {
+    setDirectItems((prev) =>
+      prev
+        .map((i) =>
+          i.productId === productId
+            ? { ...i, quantity: Math.max(1, Math.min(quantity, i.stock)) }
+            : i
+        )
+        // Kalau quantity di-set ke 0 atau kurang, hapus item sewa langsung.
+        .filter((i) => (i.productId === productId ? quantity > 0 : true))
+    );
+  }
+
+  function clearDirectBuy() {
+    setDirectItems([]);
+  }
+
   const itemCount = items.length;
   const totalQuantity = useMemo(
     () => items.reduce((sum, i) => sum + i.quantity, 0),
@@ -146,6 +217,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         removeItem,
         setQuantity,
         clearCart,
+        directItems,
+        startDirectBuy,
+        removeDirectItem,
+        setDirectQuantity,
+        clearDirectBuy,
         itemCount,
         totalQuantity,
       }}
