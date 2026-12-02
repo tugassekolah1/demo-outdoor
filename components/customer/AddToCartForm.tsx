@@ -24,7 +24,7 @@ export default function AddToCartForm({
 }: {
   product: ProductWithCategory;
 }) {
-  const { addItem, items } = useCart();
+  const { addItem, items, startDirectBuy } = useCart();
 
   const router = useRouter();
 
@@ -59,13 +59,13 @@ export default function AddToCartForm({
   }
 
   /**
-   * "Sewa Sekarang" — opsi langsung ala online shop: produk & jumlah
-   * yang dipilih dimasukkan ke keranjang (karena form booking membaca
-   * CartContext), lalu user LANGSUNG dibawa ke /booking — tanpa
-   * mampir ke halaman keranjang dulu.
+   * "Sewa Sekarang": jalur sewa langsung ala "Beli Sekarang" di Shopee,
+   * produk & jumlah yang dipilih masuk ke directItems (bukan keranjang),
+   * lalu user LANGSUNG dibawa ke /booking. Isi keranjang tidak ikut
+   * ke-booking dan tidak terhapus.
    */
   function handleRentNow() {
-    addItem(
+    startDirectBuy(
       {
         productId: product.id,
         slug: product.slug,
@@ -75,7 +75,7 @@ export default function AddToCartForm({
         pricePerDay: product.pricePerDay,
         stock: product.stock,
       },
-      quantity
+      Math.min(quantity, remainingStock)
     );
 
     router.push("/booking");
