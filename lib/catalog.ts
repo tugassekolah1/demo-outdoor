@@ -8,11 +8,14 @@
  * produk+filter, product detail butuh 1 produk+rekomendasi terkait).
  *
  * PHASE 4/5/6: dibuat bersamaan dengan frontend customer.
+ *
  * Belum ada sistem booking, jadi tidak ada query availability/stok
  * per-tanggal di sini — hanya `stock` statis dari Product.
+ *
  */
 
 import { prisma } from "@/lib/prisma";
+import { unstable_cache } from "next/cache";
 
 /**
  * Tipe di bawah ditulis manual (bukan lewat `Prisma.ProductGetPayload<...>`)
@@ -49,13 +52,34 @@ export type CategoryWithCount = CategorySummary & {
   _count: { products: number };
 };
 
+/**
+ * Cache katalog (Next.js Data Cache).
+ *
+ * Halaman katalog itu dynamic (pakai searchParams), jadi tanpa cache
+ * setiap klik menjalankan query Prisma ke Neon. Database Neon gratis
+ * "tidur" setelah ~5 menit tidak dipakai, dan membangunkan-nya yang
+ * bikin klik pertama ke /catalog terasa lelet (terukur ~7,5 detik,
+ * klik berikutnya ~1 detik).
+ *
+ * `getCategories` dan `getProducts` di bawah dibungkus `unstable_cache`
+ * dengan `revalidate: 300` — hasilnya dipakai ulang selama 5 menit tanpa
+ * menyentuh database, dan diperbarui otomatis di background setelah itu.
+ * Perubahan data dari admin paling lambat terlihat 5 menit kemudian.
+ * Kunci cache mengikuti argumen fungsi, jadi tiap filter (q, category)
+ * punya entrinya sendiri.
+ */
+
 /** Semua kategori, diurutkan alfabetis, plus jumlah produk per kategori. */
-export async function getCategories(): Promise<CategoryWithCount[]> {
-  return prisma.category.findMany({
-    orderBy: { name: "asc" },
-    include: { _count: { select: { products: true } } },
-  });
-}
+export const getCategories = unstable_cache(
+  async (): Promise<CategoryWithCount[]> => {
+    return prisma.category.findMany({
+      orderBy: { name: "asc" },
+      include: { _count: { select: { products: true } } },
+    });
+  },
+  ["catalog-categories"],
+  { revalidate: 300, tags: ["catalog"] },
+);
 
 export type ProductFilter = {
   /** Kata kunci pencarian nama produk (case-insensitive, contains). */
@@ -65,26 +89,30 @@ export type ProductFilter = {
 };
 
 /** Daftar produk, opsional difilter berdasarkan kata kunci & kategori. */
-export async function getProducts(
-  filter: ProductFilter = {}
-): Promise<ProductWithCategory[]> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const where: Record<string, any> = {};
+export const getProducts = unstable_cache(
+  async (
+    filter: ProductFilter = {}
+  ): Promise<ProductWithCategory[]> => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const where: Record<string, any> = {};
 
-  if (filter.q && filter.q.trim().length > 0) {
-    where.name = { contains: filter.q.trim() };
-  }
+    if (filter.q && filter.q.trim().length > 0) {
+      where.name = { contains: filter.q.trim() };
+    }
 
-  if (filter.category && filter.category !== "semua") {
-    where.category = { slug: filter.category };
-  }
+    if (filter.category && filter.category !== "semua") {
+      where.category = { slug: filter.category };
+    }
 
-  return prisma.product.findMany({
-    where,
-    include: { category: true },
-    orderBy: { createdAt: "asc" },
-  });
-}
+    return prisma.product.findMany({
+      where,
+      include: { category: true },
+      orderBy: { createdAt: "asc" },
+    });
+  },
+  ["catalog-products"],
+  { revalidate: 300, tags: ["catalog"] },
+);
 
 /** Satu produk berdasarkan slug, atau `null` jika tidak ditemukan. */
 export async function getProductBySlug(
