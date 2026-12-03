@@ -15,7 +15,7 @@ export default function Footer() {
         <div className="flex flex-col gap-4 border-b border-white/10 pb-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-display text-4xl font-bold tracking-tight text-white">
-              TAPAK<span className="text-brand-accent">.</span>
+              Landfield<span className="text-brand-accent">.</span>
             </p>
 
             <p className="mt-2 max-w-md text-sm text-white/70 leading-relaxed">
@@ -132,7 +132,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/50 sm:flex-row">
-          <p>© {new Date().getFullYear()} TAPAK Outdoor Rental. Solusi cerdas sewa alat gunung.</p>
+          <p>© {new Date().getFullYear()} Landfield Outdoor Pekuncen. Solusi cerdas sewa alat gunung.</p>
 
           <div className="flex items-center gap-4">
             <Link href="/admin/login" className="hover:text-white/80 transition-colors">

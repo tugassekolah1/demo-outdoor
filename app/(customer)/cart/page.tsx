@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Keranjang Rental — TAPAK Outdoor (redesain majalah outdoor).
+ * Keranjang Rental — Landfield Outdoor Pekuncen (redesain majalah outdoor).
  *
  * Dilengkapi progress bar alur sewa, item card interaktif, dan kalkulasi subtotal.
  */

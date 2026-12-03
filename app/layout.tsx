@@ -25,9 +25,9 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "TAPAK Outdoor Rental | Demo",
+  title: "Landfield Outdoor Pekuncen | Sewa Alat Outdoor",
   description:
-    "Demo website rental peralatan outdoor: sewa tenda, carrier, sleeping bag, dan perlengkapan mendaki lainnya.",
+    "Rental peralatan outdoor di Pekuncen: sewa tenda, carrier, sleeping bag, dan perlengkapan mendaki lainnya.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

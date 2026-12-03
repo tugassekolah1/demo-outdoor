@@ -1,6 +1,6 @@
-# DESIGN.md: TAPAK Outdoor Rental
+# DESIGN.md: Landfield Outdoor Pekuncen
 
-Arah visual situs rental peralatan outdoor TAPAK. File ini memberi arah
+Arah visual situs rental peralatan outdoor Landfield. File ini memberi arah
 desain, dan `antislop.md` menjadi filternya. Kalau keduanya bertabrakan,
 arah di sini yang menang untuk soal selera, dan aturan antislop yang menang
 untuk soal kejujuran dan fungsi.
@@ -89,7 +89,7 @@ konfirmasi WhatsApp, karena warnanya adalah identitas WhatsApp itu sendiri.
 - Plus Jakarta Sans untuk body: huruf sans Indonesia yang ramah dibaca
   pada layar kecil dan cocok dipasangkan dengan serif display.
 - Palet krem, hijau hutan, terracotta dipertahankan: ketiganya sudah
-  identitas TAPAK, dan warna alamnya langsung menjelaskan produknya.
+  identitas Landfield, dan warna alamnya langsung menjelaskan produknya.
 - Hero tipografi-led plus strip foto asli: kata dan foto produk nyata
   menjual rental lebih jujur daripada kartu paket mengambang.
 - Kategori sebagai daftar indeks, bukan grid kartu seragam: isinya adalah

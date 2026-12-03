@@ -102,7 +102,7 @@ export default async function BookingSuccessPage({
 
         <p className="mt-2 text-sm text-foreground-muted leading-relaxed">
           Terima kasih, <strong className="text-foreground">{booking.customerName}</strong>. Segera klik tombol WhatsApp di bawah untuk menghubungkan pesananmu
-          ke admin TAPAK.
+          ke admin Landfield.
         </p>
       </div>
 
