@@ -58,7 +58,7 @@ export function buildBookingWhatsAppMessage(booking: BookingForMessage): string 
   const rentalDays = calculateRentalDays(booking.startDate, booking.endDate);
 
   const lines: string[] = [
-    "Halo Admin TAPAK Outdoor Rental, saya ingin konfirmasi booking:",
+    "Halo Admin Landfield Outdoor Pekuncen, saya ingin konfirmasi booking:",
     "",
     `ID Booking: ${booking.id}`,
     `Nama customer: ${booking.customerName}`,

@@ -16,7 +16,7 @@ export default function AdminLayout({
           </div>
           <div className="flex items-center gap-2">
             <span className="font-display font-bold tracking-tight text-white text-base">
-              TAPAK
+              Landfield
             </span>
             <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white/90 tracking-wide uppercase">
               Admin Panel

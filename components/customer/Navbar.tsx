@@ -3,7 +3,7 @@
 /**
  * Navbar untuk halaman customer (redesain majalah outdoor).
  *
- * Logo brand TAPAK dengan visual gunung, search bar terintegrasi ikon,
+ * Logo brand Landfield dengan visual gunung, search bar terintegrasi ikon,
  * badge keranjang interaktif, dan menu mobile yang bersih.
  */
 
@@ -82,11 +82,11 @@ export default function Navbar() {
 
           <div className="flex flex-col">
             <span className="font-display text-xl leading-none text-brand-primary font-bold tracking-tight">
-              TAPAK<span className="text-brand-accent">.</span>
+              Landfield<span className="text-brand-accent">.</span>
             </span>
 
             <span className="text-[9px] font-bold tracking-widest uppercase text-foreground-muted">
-              Outdoor Rental
+              Outdoor Pekuncen
             </span>
           </div>
         </Link>

@@ -1,5 +1,5 @@
 /**
- * Homepage — TAPAK Outdoor Rental (redesain majalah outdoor).
+ * Homepage — Landfield Outdoor Pekuncen (redesain majalah outdoor).
  *
  * Server Component: mengambil kategori, produk unggulan, dan daftar produk
  * untuk strip foto hero dari database. Komposisi tiap section sengaja
@@ -37,7 +37,7 @@ export default async function HomePage() {
     <div className="space-y-16 sm:space-y-24">
       {/* 1. HERO: tipografi besar, strip foto produk asli, paket hemat */}
       <section className="contour-bg relative border-b border-border-subtle bg-background pt-12 pb-14 sm:pt-20 sm:pb-16 overflow-hidden">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col px-4 sm:px-6">
           <div className="hero-fade">
             <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-brand-primary">
               <span aria-hidden="true" className="h-px w-10 bg-brand-accent" />
@@ -51,7 +51,7 @@ export default async function HomePage() {
 
             <p className="mt-5 max-w-3xl text-base text-foreground-muted sm:text-lg leading-relaxed">
               Sewa tenda, carrier, sleeping bag, dan perlengkapan mendaki
-              pilihan dari TAPAK. Semua unit terawat, bersih, wangi, dan siap
+              pilihan dari Landfield. Semua unit terawat, bersih, wangi, dan siap
               pakai untuk menemani petualanganmu sampai ke puncak.
             </p>
 
@@ -75,8 +75,8 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Catatan angka: konten yang sudah ada di situs, dipertahankan. */}
-          <dl className="mt-12 grid grid-cols-3 divide-x divide-border-subtle border-y border-border-subtle py-5">
+          {/* Catatan angka: konten yang sudah ada di situs, dipertahankan. Di HP strip foto naik ke atas (order-2) supaya kelihatan dekat atas; stats turun ke bawahnya. */}
+          <dl className="order-3 mt-8 grid grid-cols-3 divide-x divide-border-subtle border-y border-border-subtle py-5 sm:order-2 sm:mt-12">
             <div className="pr-4">
               <dt className="sr-only">Unit bersih dan dicek</dt>
               <dd className="font-display text-2xl sm:text-3xl font-bold text-brand-primary">
@@ -106,14 +106,14 @@ export default async function HomePage() {
             </div>
           </dl>
 
-          {/* Strip foto: lima foto produk asli, lebar kolom bervariasi, tinggi foto diseragamkan supaya tepi strip rata. */}
+          {/* Strip foto: lima foto produk asli. Di HP jadi baris scroll horizontal dengan kartu seragam (tidak ada lagi satu kartu yang gede sendiri); di desktop tetap grid majalah 12 kolom. */}
           {stripPhotos.length > 0 && (
-            <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-12 sm:gap-5">
+            <div className="order-2 -mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-1 sm:order-3 sm:mx-0 sm:mt-10 sm:grid sm:grid-cols-12 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0">
               {stripPhotos.map((product, i) => (
                 <Link
                   key={product.id}
                   href={`/product/${product.slug}`}
-                  className={`group block ${
+                  className={`group block w-[44%] shrink-0 snap-start sm:w-auto ${
                     i === 0
                       ? "col-span-2 sm:col-span-5"
                       : i === 1
@@ -126,7 +126,7 @@ export default async function HomePage() {
                   }`}
                 >
                   <figure>
-                    <span className="block h-44 w-full overflow-hidden rounded-xl border border-border-subtle bg-surface-alt sm:h-52 lg:h-60">
+                    <span className="block aspect-square w-full overflow-hidden rounded-xl border border-border-subtle bg-surface-alt sm:aspect-auto sm:h-52 lg:h-60">
                       <img
                         src={product.image ?? ""}
                         alt={product.name}
@@ -149,7 +149,7 @@ export default async function HomePage() {
           )}
 
           {/* Paket hemat: satu baris ledger, bukan kartu mengambang. */}
-          <div className="mt-10 grid gap-4 rounded-2xl border border-border-subtle bg-surface p-6 sm:grid-cols-12 sm:items-center sm:gap-6 sm:p-7">
+          <div className="order-4 mt-10 grid gap-4 rounded-2xl border border-border-subtle bg-surface p-6 sm:grid-cols-12 sm:items-center sm:gap-6 sm:p-7">
             <div className="sm:col-span-5">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-accent">
                 Paket hemat
@@ -262,13 +262,13 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 4. KEUNGGULAN TAPAK: baris ledger bernomor. */}
+      {/* 4. KEUNGGULAN LANDFIELD: baris ledger bernomor. */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-brand-accent">
               <span aria-hidden="true" className="h-px w-8 bg-brand-accent" />
-              Kenapa memilih TAPAK?
+              Kenapa memilih Landfield?
             </p>
             <h2 className="font-display mt-2 text-3xl font-bold text-foreground sm:text-4xl">
               Standar Kualitas dan Kenyamanan Sewa
@@ -342,7 +342,7 @@ export default async function HomePage() {
                 Alur mudah
               </p>
               <h2 className="font-display mt-2 text-3xl font-bold sm:text-4xl text-white">
-                Cara Sewa di TAPAK Outdoor
+                Cara Sewa di Landfield Outdoor
               </h2>
               <p className="mt-3 text-sm text-white/70 leading-relaxed">
                 3 langkah praktis mulai dari memilih peralatan hingga siap
@@ -389,7 +389,7 @@ export default async function HomePage() {
                   </h3>
                   <p className="mt-1.5 text-sm text-white/70 leading-relaxed">
                     Klik tombol WhatsApp untuk mengirim detail booking. Tim
-                    TAPAK akan mengonfirmasi jadwal serah terima.
+                    Landfield akan mengonfirmasi jadwal serah terima.
                   </p>
                 </div>
               </li>

@@ -17,7 +17,7 @@ export default async function AdminLoginPage() {
           </svg>
         </div>
         <h1 className="font-display mt-4 text-2xl sm:text-3xl font-bold text-foreground">
-          Masuk Admin TAPAK
+          Masuk Admin Landfield
         </h1>
         <p className="mt-1.5 text-xs sm:text-sm text-foreground-muted">
           Kelola stok peralatan outdoor, kategori, dan konfirmasi booking.
